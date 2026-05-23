@@ -1,76 +1,152 @@
-# Team Collaboration App — Real-Time Chat Platform
+# ⚡ TeamSync — Real-Time Team Collaboration App
 
-A Slack-lite real-time team collaboration app built with **Node.js + Socket.io + React**, following **Clean Architecture**.
+> A full-stack real-time collaboration platform built with Node.js, React, Socket.io and MongoDB.
 
-## Features
+![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Socket.io](https://img.shields.io/badge/Socket.io-4-010101?logo=socket.io)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
+![JWT](https://img.shields.io/badge/Auth-JWT-orange)
 
-- 💬 Real-time chat (channels + DMs)
-- 🟢 Online/offline presence
-- 🔔 Mention notifications
-- 📎 File sharing
-- 🔐 JWT authentication
+---
 
-## Tech Stack
+## ✨ Features
 
-| Layer | Technology |
-|-------|-----------|
-| Backend | Node.js + Express + Socket.io |
-| Database | MongoDB Atlas |
-| Auth | JWT (access + refresh tokens) |
-| Frontend | React + Vite + Redux Toolkit |
-| Testing | Jest + Supertest + Vitest |
+| Feature | Description |
+|---------|-------------|
+| 🔐 **Authentication** | Register / Login with JWT access + refresh tokens |
+| 💬 **Real-Time Channels** | Create channels, send messages — delivered via Socket.io |
+| 🔒 **Direct Messages** | Private 1-to-1 real-time chat |
+| 🟢 **Presence System** | Online / Offline status with last seen |
+| 🔔 **Notifications** | @mention detection with real-time delivery |
+| 📎 **File Sharing** | Upload images, PDFs, documents (max 10MB) |
+| ⌨️ **Typing Indicators** | Live typing state for channels and DMs |
 
-## Project Structure
+---
+
+## 🏗️ Tech Stack
+
+### Backend
+- **Node.js** + **Express** — REST API
+- **Socket.io 4** — Real-time WebSocket events
+- **MongoDB** + **Mongoose** — Data persistence
+- **JWT** — Stateless authentication
+- **Multer** — File upload handling
+- **Clean Architecture** — Domain → Application → Infrastructure → Interface layers
+
+### Frontend
+- **React 18** + **Vite** — Fast dev/build tooling
+- **Zustand** — Lightweight state management
+- **Socket.io Client** — Real-time connection
+- **Axios** — HTTP client with JWT interceptors
+- **date-fns** — Message timestamp formatting
+
+---
+
+## 📁 Project Structure
 
 ```
-proejct/
+teamsync-app/
 ├── apps/
-│   ├── server/     # Node.js backend (Clean Architecture)
-│   └── client/     # React frontend
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── REQUIREMENTS.md
-│   ├── SKILLS.md
-│   ├── PLAN.md
-│   └── superpowers/
-│       ├── specs/   # Design specs
-│       └── plans/   # Implementation plans (per phase)
-└── docker-compose.yml
+│   ├── server/                  # Node.js + Express backend
+│   │   └── src/
+│   │       ├── domain/          # Business entities (User, Channel, Message)
+│   │       ├── application/     # Use cases (AuthService, ChatService)
+│   │       ├── infrastructure/  # DB schemas, repositories, socket server
+│   │       └── interfaces/      # HTTP controllers, routes, socket handlers
+│   └── client/                  # React + Vite frontend
+│       └── src/
+│           ├── components/      # Sidebar, ChatArea, DMArea, MessageItem...
+│           ├── pages/           # LoginPage, RegisterPage, ChatPage
+│           ├── store/           # Zustand stores (auth, chat, dm)
+│           ├── hooks/           # useSocket hook
+│           └── services/        # axios API client, socket singleton
+└── docs/                        # Architecture, requirements, plans
 ```
 
-## Getting Started
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js 18+
+- MongoDB Atlas account (free tier works)
+
+### 1. Clone the repo
+```bash
+git clone https://github.com/akib-dabgar/teamsync-app.git
+cd teamsync-app
+```
+
+### 2. Setup Backend
+```bash
+cd apps/server
+npm install
+cp .env.example .env
+# Edit .env — add your MongoDB URI and JWT secrets
+npm run dev
+```
+
+### 3. Setup Frontend
+```bash
+cd apps/client
+npm install
+cp .env.example .env
+npm run dev
+```
+
+### 4. Open
+```
+http://localhost:5173
+```
+
+---
+
+## 🔌 API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/register` | Register new user |
+| POST | `/api/auth/login` | Login → JWT tokens |
+| POST | `/api/auth/refresh` | Refresh access token |
+| POST | `/api/auth/logout` | Invalidate refresh token |
+| GET | `/api/channels` | List all channels |
+| POST | `/api/channels` | Create channel |
+| GET | `/api/channels/:id/messages` | Message history |
+| GET | `/api/users` | List users with presence |
+| GET | `/api/notifications` | Get notifications |
+| POST | `/api/upload` | Upload file |
+| GET | `/api/dm` | List DM conversations |
+| POST | `/api/dm/start` | Start/get DM with user |
+| GET | `/api/dm/:id/messages` | DM message history |
+
+## 🔌 Socket Events
+
+| Event | Direction | Description |
+|-------|-----------|-------------|
+| `join_channel` | Client → Server | Join a channel room |
+| `send_message` | Client → Server | Send channel message |
+| `receive_message` | Server → Client | New channel message |
+| `typing` / `stop_typing` | Client → Server | Typing indicator |
+| `send_dm` | Client → Server | Send direct message |
+| `receive_dm` | Server → Client | New DM received |
+| `user_online` / `user_offline` | Server → Client | Presence updates |
+| `notification` | Server → Client | @mention notification |
+
+---
+
+## 🧪 Tests
 
 ```bash
-# 1. Clone and install
-cd apps/server && npm install
-cd ../client && npm install
-
-# 2. Setup environment
-cp apps/server/.env.example apps/server/.env
-# Fill in: MONGODB_URI, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET
-
-# 3. Run backend
-cd apps/server && npm run dev
-
-# 4. Run frontend
-cd apps/client && npm run dev
+cd apps/server
+npm test              # Run all tests
+npm run test:coverage # With coverage report
 ```
 
-## Architecture
+**38 tests** across 10 test suites — Unit + Integration.
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for full system design.
+---
 
-This project uses **Clean Architecture**:
-- **Domain** — Pure business logic (entities)
-- **Application** — Use cases / services
-- **Infrastructure** — MongoDB, Socket.io, file storage  
-- **Interfaces** — HTTP controllers + socket event handlers
+## 📄 License
 
-## Agentic AI Workflow
-
-This project was built using the **Superpowers** agentic methodology:
-- Design → Spec → Plan → Subagent execution
-- TDD on every task
-- Spec compliance + code quality review after each task
-
-See `docs/superpowers/` for all design specs and implementation plans.
+MIT © [Akib Dabgar](https://github.com/akib-dabgar)
