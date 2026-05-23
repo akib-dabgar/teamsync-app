@@ -3,6 +3,7 @@ const cors = require('cors');
 const env = require('./config/env');
 
 const authRoutes = require('./interfaces/http/routes/authRoutes');
+const channelRoutes = require('./interfaces/http/routes/channelRoutes');
 
 const app = express();
 
@@ -13,6 +14,7 @@ app.use(express.urlencoded({ extended: true }));
 // Routes
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRoutes);
+app.use('/api/channels', channelRoutes);
 
 // Global error handler
 app.use((err, req, res, next) => {
