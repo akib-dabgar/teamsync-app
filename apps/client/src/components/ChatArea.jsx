@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useChatStore } from '../store/chatStore';
+import { useDMStore } from '../store/dmStore';
 import MessageItem from './MessageItem';
 import MessageInput from './MessageInput';
 

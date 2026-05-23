@@ -3,6 +3,7 @@ const socketAuthMiddleware = require('./socketAuth');
 const env = require('../../config/env');
 const UserRepository = require('../repositories/UserRepository');
 const registerChatHandlers = require('../../interfaces/socket/chatHandler');
+const registerDMHandlers = require('../../interfaces/socket/dmHandler');
 
 const userRepo = new UserRepository();
 
@@ -23,6 +24,7 @@ const createSocketServer = (httpServer) => {
 
     // Register chat event handlers
     registerChatHandlers(io, socket);
+    registerDMHandlers(io, socket);
 
     socket.on('disconnect', async () => {
       await userRepo.updateLastSeen(userId);

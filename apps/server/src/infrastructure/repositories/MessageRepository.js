@@ -9,6 +9,7 @@ class MessageRepository {
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
+      .populate('senderId', 'username avatar')
       .lean();
   }
   async markRead(messageId, userId) {

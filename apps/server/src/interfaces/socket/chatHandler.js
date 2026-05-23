@@ -34,7 +34,9 @@ const registerChatHandlers = (io, socket) => {
         type,
         fileName,
       });
-      io.to(channelId).emit('receive_message', { message });
+      // Populate sender info so frontend can show username
+      const populated = await message.populate('senderId', 'username avatar');
+      io.to(channelId).emit('receive_message', { message: populated });
       // Async mention detection — non-blocking
       createMentionNotifications({
         content,
