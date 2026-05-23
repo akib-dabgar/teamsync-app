@@ -2,6 +2,7 @@ const { Server } = require('socket.io');
 const socketAuthMiddleware = require('./socketAuth');
 const env = require('../../config/env');
 const UserRepository = require('../repositories/UserRepository');
+const registerChatHandlers = require('../../interfaces/socket/chatHandler');
 
 const userRepo = new UserRepository();
 
@@ -17,6 +18,9 @@ const createSocketServer = (httpServer) => {
     await userRepo.updateStatus(userId, 'online');
     socket.broadcast.emit('user_online', { userId });
     console.log(`User connected: ${userId}`);
+
+    // Register chat event handlers
+    registerChatHandlers(io, socket);
 
     socket.on('disconnect', async () => {
       await userRepo.updateLastSeen(userId);
