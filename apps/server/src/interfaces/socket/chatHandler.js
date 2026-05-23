@@ -1,6 +1,8 @@
 const ChatService = require('../../application/chat/chatService');
 const ChannelRepository = require('../../infrastructure/repositories/ChannelRepository');
 const MessageRepository = require('../../infrastructure/repositories/MessageRepository');
+const { createMentionNotifications } = require('../../application/notification/notificationService');
+const UserModel = require('../../infrastructure/database/UserSchema');
 
 const chatService = new ChatService(new ChannelRepository(), new MessageRepository());
 
@@ -33,6 +35,15 @@ const registerChatHandlers = (io, socket) => {
         fileName,
       });
       io.to(channelId).emit('receive_message', { message });
+      // Async mention detection — non-blocking
+      createMentionNotifications({
+        content,
+        messageId: message._id,
+        channelId,
+        senderUsername: socket.username,
+        UserModel,
+        io,
+      }).catch(console.error);
     } catch (err) {
       socket.emit('error', { message: err.message });
     }

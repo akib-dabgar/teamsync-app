@@ -15,6 +15,8 @@ const createSocketServer = (httpServer) => {
 
   io.on('connection', async (socket) => {
     const userId = socket.userId;
+    // Join private room for targeted notification delivery
+    socket.join(`user:${userId}`);
     await userRepo.updateStatus(userId, 'online');
     socket.broadcast.emit('user_online', { userId });
     console.log(`User connected: ${userId}`);
