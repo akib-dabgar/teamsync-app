@@ -2,14 +2,17 @@ const express = require('express');
 const cors = require('cors');
 const env = require('./config/env');
 
+const authRoutes = require('./interfaces/http/routes/authRoutes');
+
 const app = express();
 
 app.use(cors({ origin: env.clientUrl, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Routes (will be added in later tasks)
+// Routes
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
+app.use('/api/auth', authRoutes);
 
 // Global error handler
 app.use((err, req, res, next) => {
